@@ -238,9 +238,10 @@ public class EaglerConfigLoader {
 				+ "EaglercraftX-based clients are allowed to connect with (3 = 1.7)"
 			);
 			int maxMinecraftProtocol = protocols.getInteger(
-				"max_minecraft_protocol", 340,
-				"Default value is 340, sets the maximum Minecraft protocol version that "
-				+ "EaglercraftX-based clients are allowed to connect with (340 = 1.12.2)"
+				"max_minecraft_protocol", -1,
+				"Default value is -1, sets the maximum Minecraft protocol version that "
+				+ "EaglercraftX-based clients are allowed to connect with "
+				+ "(340 = 1.12.2, -1 = any Minecraft protocol version)"
 			);
 			int maxMinecraftProtocolV5 = protocols.getInteger(
 				"max_minecraft_protocol_v5", -1,

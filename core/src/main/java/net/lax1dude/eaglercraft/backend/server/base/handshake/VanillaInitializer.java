@@ -90,7 +90,14 @@ public class VanillaInitializer {
 		try {
 			BufferUtils.writeVarInt(buffer, 0x00);
 			BufferUtils.writeMCString(buffer, pipelineData.username, 16);
-			if (pipelineData.minecraftProtocol >= 764) {
+			int mcProto = pipelineData.minecraftProtocol;
+			if (mcProto == 759 || mcProto == 760) {
+				buffer.writeBoolean(false);
+			}
+			if (mcProto >= 760) {
+				if (mcProto < 764) {
+					buffer.writeBoolean(true);
+				}
 				buffer.writeLong(pipelineData.uuid.getMostSignificantBits());
 				buffer.writeLong(pipelineData.uuid.getLeastSignificantBits());
 			}
@@ -177,7 +184,7 @@ public class VanillaInitializer {
 					break;
 				}
 			} else if (connectionState == STATE_STALLING) {
-				if (pktId == 0x40) {
+				if (pktId == getDisconnectPacketId(pipelineData.minecraftProtocol)) {
 					// S40PacketDisconnect
 					handleKickPacket(ctx, msg);
 				} else {
@@ -192,6 +199,36 @@ public class VanillaInitializer {
 		} catch (IndexOutOfBoundsException ex) {
 			ex.printStackTrace();
 			inboundHandler.terminateInternalError(ctx, pipelineData.handshakeProtocol);
+		}
+	}
+
+	private static int getDisconnectPacketId(int mcProto) {
+		if (mcProto >= 764) {
+			return 0x00;
+		} else if (mcProto >= 762) {
+			return 0x1A;
+		} else if (mcProto == 761) {
+			return 0x17;
+		} else if (mcProto == 760) {
+			return 0x19;
+		} else if (mcProto == 759) {
+			return 0x17;
+		} else if (mcProto >= 755) {
+			return 0x1A;
+		} else if (mcProto >= 751) {
+			return 0x19;
+		} else if (mcProto >= 735) {
+			return 0x1A;
+		} else if (mcProto >= 573) {
+			return 0x1B;
+		} else if (mcProto >= 477) {
+			return 0x1A;
+		} else if (mcProto >= 393) {
+			return 0x1B;
+		} else if (mcProto >= 107) {
+			return 0x1A;
+		} else {
+			return 0x40;
 		}
 	}
 
